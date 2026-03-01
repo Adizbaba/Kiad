@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiad Empire — Website Development Questionnaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4AF37;
+    --gold-light: #E8C96B;
+    --gold-shimmer: #F2D675;
+    --cream: #F5F0E8;
+    --cream-deep: #EDE6D6;
+    --charcoal: #0F0F0F;
+    --charcoal-mid: #1A1A1A;
+    --charcoal-soft: #2C2C2C;
+    --warm-white: #FDFAF5;
+    --muted: #8A7E6E;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--charcoal);
+    color: var(--warm-white);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    line-height: 1.8;
+    min-height: 100vh;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    transition: transform 0.2s ease, width 0.2s ease, height 0.2s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor.hover {
+    width: 36px; height: 36px;
+    background: transparent;
+    border: 1.5px solid var(--gold);
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.4;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--charcoal-mid); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+  /* Selection */
+  ::selection { background: var(--gold); color: var(--charcoal); }
+
+  /* ─── HEADER ─── */
+  .site-header {
+    background: var(--charcoal-mid);
+    border-bottom: 1px solid rgba(212,175,55,0.2);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 1px;
+    background: var(--gold);
+  }
+  .eyebrow {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .eyebrow span {
+    display: inline-block;
+    width: 30px; height: 1px;
+    background: var(--gold);
+    vertical-align: middle;
+    margin: 0 12px;
+    opacity: 0.6;
+  }
+  .site-header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(36px, 5vw, 64px);
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    color: var(--warm-white);
+    margin-bottom: 12px;
+  }
+  .site-header h1 em {
+    font-style: italic;
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+  }
+  .site-header p {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 16px auto 0;
+    line-height: 1.9;
+    font-weight: 300;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--charcoal-mid);
+    border-bottom: 1px solid rgba(212,175,55,0.15);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .progress-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    white-space: nowrap;
+    font-weight: 400;
+  }
+  .progress-bar-track {
+    flex: 1;
+    height: 2px;
+    background: rgba(212,175,55,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .progress-pct {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-weight: 400;
+  }
+
+  /* ─── LAYOUT ─── */
+  .form-body {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 40px 100px;
+  }
+
+  /* ─── SECTION ─── */
+  .form-section {
+    margin-bottom: 80px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .form-section.visible { opacity: 1; transform: translateY(0); }
+
+  .section-header {
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(212,175,55,0.2);
+    position: relative;
+  }
+  .section-number {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 400;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(28px, 4vw, 42px);
+    color: var(--warm-white);
+    line-height: 1.1;
+  }
+  .section-desc {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.8;
+  }
+  .section-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0;
+    width: 40px; height: 1px;
+    background: var(--gold);
+  }
+
+  /* ─── QUESTION ─── */
+  .question {
+    margin-bottom: 36px;
+  }
+  .question-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--warm-white);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .question-label .req {
+    color: var(--gold);
+    margin-left: 4px;
+  }
+  .question-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  /* Inputs */
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  textarea,
+  select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(212,175,55,0.3);
+    color: var(--warm-white);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    padding: 12px 0;
+    outline: none;
+    transition: border-color 0.3s ease;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: none;
+  }
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  input[type="email"]:focus,
+  textarea:focus,
+  select:focus {
+    border-bottom-color: var(--gold);
+  }
+  input::placeholder, textarea::placeholder { color: rgba(138,126,110,0.5); }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.8; }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23D4AF37' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 28px;
+    cursor: none;
+  }
+  select option { background: var(--charcoal-soft); color: var(--warm-white); }
+
+  /* Radio / Checkbox */
+  .options-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: none;
+    padding: 10px 20px;
+    border: 1px solid rgba(212,175,55,0.25);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+  .option-label:hover { border-color: var(--gold); color: var(--warm-white); }
+  .option-label input { display: none; }
+  .option-label.selected {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--charcoal);
+    font-weight: 500;
+  }
+  .option-dot {
+    width: 8px; height: 8px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .option-label.selected .option-dot { background: var(--charcoal); border-color: var(--charcoal); }
+
+  /* File upload */
+  .file-upload-area {
+    border: 1px dashed rgba(212,175,55,0.3);
+    padding: 28px 24px;
+    text-align: center;
+    transition: border-color 0.3s ease, background 0.3s ease;
+    cursor: none;
+    position: relative;
+  }
+  .file-upload-area:hover { border-color: var(--gold); background: rgba(212,175,55,0.03); }
+  .file-upload-area input[type="file"] {
+    position: absolute; inset: 0; opacity: 0;
+    width: 100%; height: 100%;
+    cursor: none;
+    border: none; padding: 0;
+  }
+  .file-upload-icon {
+    width: 28px; height: 28px;
+    margin: 0 auto 10px;
+    opacity: 0.4;
+  }
+  .file-upload-text { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; }
+  .file-upload-text strong { color: var(--gold); font-weight: 400; }
+  .file-name {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── SHIPPING TABLE ─── */
+  .shipping-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .shipping-table th {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 400;
+    padding: 12px 8px;
+    text-align: left;
+    border-bottom: 1px solid rgba(212,175,55,0.3);
+  }
+  .shipping-table td { padding: 8px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .shipping-table td:first-child {
+    font-size: 12px; color: var(--muted);
+    white-space: nowrap; padding-right: 16px;
+  }
+  .shipping-table input[type="text"] {
+    font-size: 13px; padding: 6px 0; width: 100%;
+  }
+
+  /* ─── DIVIDER ─── */
+  .gold-rule {
+    width: 60px; height: 1px;
+    background: var(--gold);
+    opacity: 0.4;
+    margin: 48px 0;
+  }
+
+  /* ─── SUBMIT ─── */
+  .submit-section {
+    text-align: center;
+    padding: 60px 0;
+    border-top: 1px solid rgba(212,175,55,0.2);
+  }
+  .submit-section p {
+    font-size: 13px; color: var(--muted);
+    margin-bottom: 32px; line-height: 1.9;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 20px;
+  }
+  .submit-btn {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--charcoal);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 20px 72px;
+    border: none;
+    cursor: none;
+    transition: background 0.3s ease, transform 0.2s ease;
+  }
+  .submit-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .submit-btn:active { transform: translateY(0); }
+
+  /* ─── SUCCESS STATE ─── */
+  .success-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: var(--charcoal);
+    z-index: 9000;
+    align-items: center; justify-content: center;
+    flex-direction: column;
+    text-align: center; padding: 40px;
+  }
+  .success-overlay.show { display: flex; }
+  .success-check {
+    width: 60px; height: 60px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 32px;
+    font-size: 24px; color: var(--gold);
+  }
+  .success-overlay h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300; font-size: 48px;
+    color: var(--warm-white); margin-bottom: 16px;
+  }
+  .success-overlay p { font-size: 14px; color: var(--muted); max-width: 420px; line-height: 1.9; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    .form-body { padding: 40px 24px 80px; }
+    .site-header { padding: 40px 24px 40px; }
+    .progress-wrap { padding: 12px 24px; }
+    .options-group { gap: 8px; }
+    .option-label { padding: 8px 14px; font-size: 11px; }
+  }
+
+  /* Animated entrance */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .site-header > * { animation: fadeUp 0.8s ease both; }
+  .site-header .eyebrow { animation-delay: 0.1s; }
+  .site-header h1 { animation-delay: 0.2s; }
+  .site-header p { animation-delay: 0.35s; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-check">✓</div>
+  <h2>Questionnaire <em style="color:var(--gold);font-family:'Playfair Display',serif;">Submitted</em></h2>
+  <p style="color:var(--muted);font-size:14px;line-height:1.9;max-width:400px;margin-top:12px;">
+    Thank you. Your responses have been recorded. We'll begin the build process and be in touch with next steps shortly.
+  </p>
+</div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="eyebrow"><span></span>Website Development<span></span></div>
+  <h1>Kiad Empire<br><em>Official Questionnaire</em></h1>
+  <p>This form gathers all information required to build your official website. Please answer thoroughly and upload all requested files. The more detailed your responses, the stronger and more accurate the final website will be.</p>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <span class="progress-label">Progress</span>
+  <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill"></div></div>
+  <span class="progress-pct" id="progressPct">0%</span>
+</div>
+
+<!-- FORM -->
+<div class="form-body">
+<form id="mainForm" novalidate action="https://formspree.io/f/mdkokgrj" method="POST">
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- SECTION 1 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="form-section" id="sec1">
+    <div class="section-header">
+      <span class="section-number">Section 01 of 08</span>
+      <h2 class="section-title">Brand Identity<br>& Vision</h2>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Brand name as it should appear on the website <span class="req">*</span></label>
+      <input type="text" name="brand_name" placeholder="e.g. Kiad Empire" required>
+    </div>
+
+    <div class="question">
+      <label class="question-label">What does "Kiad" mean or represent? <span class="req">*</span></label>
+      <textarea name="kiad_meaning" placeholder="Share the meaning, origin, or story behind the name..."></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Year brand was founded <span class="req">*</span></label>
+      <input type="text" name="founding_year" placeholder="e.g. 2020">
+    </div>
+
+    <div class="question">
+      <label class="question-label">Do you have a tagline or slogan?</label>
+      <p class="question-hint">Leave blank if none</p>
+      <input type="text" name="tagline" placeholder="e.g. 'Where Heritage Becomes Haute Couture'">
+    </div>
+
+    <div class="question">
+      <label class="question-label">How should customers feel when they visit your website? <span class="req">*</span></label>
+      <textarea name="website_feeling" placeholder="Describe the emotion, impression, and experience you want visitors to have..."></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Your full Brand Story <span class="req">*</span></label>
+      <p class="question-hint">Why you started, your inspiration, your mission, and what makes Kiad Empire unique</p>
+      <textarea name="brand_story" style="min-height:160px;" placeholder="Tell us everything — this becomes the heart of your website's Heritage page..."></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Describe your ideal customer <span class="req">*</span></label>
+      <p class="question-hint">Age range, location, occasion they're dressing for, and budget range</p>
+      <textarea name="ideal_customer" placeholder="e.g. Women aged 25–40, based in Nigeria or the UK/US diaspora, planning traditional or church weddings..."></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Brand Positioning <span class="req">*</span></label>
+      <div class="options-group" id="positioning">
+        <label class="option-label"><input type="radio" name="positioning" value="Strict Luxury"><span class="option-dot"></span>Strict Luxury</label>
+        <label class="option-label"><input type="radio" name="positioning" value="Luxury-Accessible"><span class="option-dot"></span>Luxury-Accessible</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Are you targeting diaspora brides (UK, US, Canada)? <span class="req">*</span></label>
+      <div class="options-group" id="diaspora">
+        <label class="option-label"><input type="radio" name="diaspora" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="diaspora" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Do you plan to expand into menswear? <span class="req">*</span></label>
+      <div class="options-group" id="menswear">
+        <label class="option-label"><input type="radio" name="menswear" value="Yes, soon"><span class="option-dot"></span>Yes, soon</label>
+        <label class="option-label"><input type="radio" name="menswear" value="Maybe in the future"><span class="option-dot"></span>Maybe in the future</label>
+        <label class="option-label"><input type="radio" name="menswear" value="No, women-focused only"><span class="option-dot"></span>No, women-focused only</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="gold-rule"></div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- SECTION 2 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="form-section" id="sec2">
+    <div class="section-header">
+      <span class="section-number">Section 02 of 08</span>
+      <h2 class="section-title">Visual & Media<br>Assets</h2>
+      <p class="section-desc">Upload all brand files here. The quality of these assets directly determines the quality of the final website. High-resolution files only.</p>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Transparent Logo (PNG) <span class="req">*</span></label>
+      <p class="question-hint">Used in the website header — must have transparent background</p>
+      <div class="file-upload-area" id="upload_logo_transparent">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong> or drag and drop</div>
+        <div class="file-name" id="name_logo_transparent"></div>
+        <input type="file" name="logo_transparent" accept=".png" onchange="showFile(this,'name_logo_transparent')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Square Logo — for browser tab icon <span class="req">*</span></label>
+      <div class="file-upload-area">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong> or drag and drop</div>
+        <div class="file-name" id="name_logo_square"></div>
+        <input type="file" name="logo_square" accept=".png,.jpg,.jpeg" onchange="showFile(this,'name_logo_square')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">SVG Logo (if available)</label>
+      <div class="file-upload-area">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong></div>
+        <div class="file-name" id="name_logo_svg"></div>
+        <input type="file" name="logo_svg" accept=".svg" onchange="showFile(this,'name_logo_svg')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Christian Bridal Photos <span class="req">*</span></label>
+      <p class="question-hint">Full-length editorial shots. Minimum 8–12 images. JPG or PNG, minimum 1500px wide.</p>
+      <div class="file-upload-area">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong> — multiple files accepted</div>
+        <div class="file-name" id="name_bridal_christian"></div>
+        <input type="file" name="bridal_christian" accept="image/*" multiple onchange="showFile(this,'name_bridal_christian')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Muslim / Modest Bridal Photos <span class="req">*</span></label>
+      <div class="file-upload-area">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong> — multiple files accepted</div>
+        <div class="file-name" id="name_bridal_muslim"></div>
+        <input type="file" name="bridal_muslim" accept="image/*" multiple onchange="showFile(this,'name_bridal_muslim')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Traditional Attire Photos <span class="req">*</span></label>
+      <div class="file-upload-area">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong> — multiple files accepted</div>
+        <div class="file-name" id="name_traditional"></div>
+        <input type="file" name="traditional_photos" accept="image/*" multiple onchange="showFile(this,'name_traditional')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Beadwork & Accessory Product Images <span class="req">*</span></label>
+      <p class="question-hint">Close-up shots against clean backgrounds. 3–5 images per product minimum.</p>
+      <div class="file-upload-area">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong> — multiple files accepted</div>
+        <div class="file-name" id="name_beadwork"></div>
+        <input type="file" name="beadwork_photos" accept="image/*" multiple onchange="showFile(this,'name_beadwork')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Behind-the-Scenes / Workshop Photos</label>
+      <p class="question-hint">Artisan hands at work, sketching, stringing beads — builds massive trust with international buyers</p>
+      <div class="file-upload-area">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong></div>
+        <div class="file-name" id="name_bts"></div>
+        <input type="file" name="bts_photos" accept="image/*" multiple onchange="showFile(this,'name_bts')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Founder / Owner Photo <span class="req">*</span></label>
+      <div class="file-upload-area">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong></div>
+        <div class="file-name" id="name_founder"></div>
+        <input type="file" name="founder_photo" accept="image/*" onchange="showFile(this,'name_founder')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Packaging / Order Presentation Photo <span class="req">*</span></label>
+      <p class="question-hint">How you pack orders — branded box, ribbon, tissue paper etc.</p>
+      <div class="file-upload-area">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong></div>
+        <div class="file-name" id="name_packaging"></div>
+        <input type="file" name="packaging_photo" accept="image/*" onchange="showFile(this,'name_packaging')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Brand or Behind-the-Scenes Video</label>
+      <p class="question-hint">15–30 seconds is ideal. Even a phone video works — authenticity matters more than production quality.</p>
+      <div class="file-upload-area">
+        <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5"><rect x="2" y="7" width="15" height="10" rx="1"/><path d="M17 9l5-3v10l-5-3V9z"/></svg>
+        <div class="file-upload-text"><strong>Click to upload</strong> — MP4 or MOV preferred</div>
+        <div class="file-name" id="name_video"></div>
+        <input type="file" name="brand_video" accept="video/*" onchange="showFile(this,'name_video')">
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Do you own usage rights to all uploaded media? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="media_rights" value="Yes"><span class="option-dot"></span>Yes, I own all rights</label>
+        <label class="option-label"><input type="radio" name="media_rights" value="No"><span class="option-dot"></span>No / Some are shared</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Should product images include a watermark? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="watermark" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="watermark" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="gold-rule"></div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- SECTION 3 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="form-section" id="sec3">
+    <div class="section-header">
+      <span class="section-number">Section 03 of 08</span>
+      <h2 class="section-title">Product<br>Information</h2>
+      <p class="section-desc">Complete this section for each product launching on the website. If you have more than 3 products, list the remaining in the final field or send a completed spreadsheet separately.</p>
+    </div>
+
+    <!-- Product 1 -->
+    <div style="border:1px solid rgba(212,175,55,0.15);padding:28px;margin-bottom:32px;">
+      <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;font-weight:400;">Product 01</div>
+      <div class="question"><label class="question-label">Product Name <span class="req">*</span></label><input type="text" name="p1_name" placeholder="e.g. The Adesua Bridal Gown"></div>
+      <div class="question"><label class="question-label">Category <span class="req">*</span></label>
+        <select name="p1_category"><option value="" disabled selected>Select category</option><option>Christian Bridal</option><option>Muslim Bridal</option><option>Traditional Attire</option><option>Beadwork</option><option>Accessories</option></select>
+      </div>
+      <div class="question"><label class="question-label">Short Description <span class="req">*</span></label><textarea name="p1_short" placeholder="1–2 sentences for product cards..."></textarea></div>
+      <div class="question"><label class="question-label">Full Description <span class="req">*</span></label><textarea name="p1_full" style="min-height:120px;" placeholder="Detailed description including craftsmanship, what makes it special, occasions it suits..."></textarea></div>
+      <div class="question"><label class="question-label">Base Price (₦) <span class="req">*</span></label><input type="text" name="p1_price" placeholder="e.g. 250,000"></div>
+      <div class="question"><label class="question-label">Does price vary by size? <span class="req">*</span></label><div class="options-group"><label class="option-label"><input type="radio" name="p1_price_varies" value="Yes"><span class="option-dot"></span>Yes</label><label class="option-label"><input type="radio" name="p1_price_varies" value="No"><span class="option-dot"></span>No</label></div></div>
+      <div class="question"><label class="question-label">Available Sizes <span class="req">*</span></label><input type="text" name="p1_sizes" placeholder="e.g. S, M, L, XL or Custom/Bespoke only"></div>
+      <div class="question"><label class="question-label">Materials Used <span class="req">*</span></label><textarea name="p1_materials" placeholder="e.g. French lace, Aso-Oke, Crystal beads, Silk lining..."></textarea></div>
+      <div class="question"><label class="question-label">Production Timeline <span class="req">*</span></label><input type="text" name="p1_timeline" placeholder="e.g. 4–6 weeks after consultation"></div>
+      <div class="question"><label class="question-label">Ready-to-Wear or Made-to-Order? <span class="req">*</span></label><div class="options-group"><label class="option-label"><input type="radio" name="p1_type" value="Ready-to-Wear"><span class="option-dot"></span>Ready-to-Wear</label><label class="option-label"><input type="radio" name="p1_type" value="Made-to-Order"><span class="option-dot"></span>Made-to-Order</label><label class="option-label"><input type="radio" name="p1_type" value="Both"><span class="option-dot"></span>Both</label></div></div>
+      <div class="question"><label class="question-label">Stock Quantity (if ready-to-wear)</label><input type="text" name="p1_stock" placeholder="Leave blank if made-to-order"></div>
+      <div class="question"><label class="question-label">Approximate Weight (kg) <span class="req">*</span></label><input type="text" name="p1_weight" placeholder="e.g. 0.8"></div>
+      <div class="question"><label class="question-label">Is this Modest Wear? <span class="req">*</span></label><div class="options-group"><label class="option-label"><input type="radio" name="p1_modest" value="Yes"><span class="option-dot"></span>Yes</label><label class="option-label"><input type="radio" name="p1_modest" value="No"><span class="option-dot"></span>No</label></div></div>
+      <div class="question"><label class="question-label">Is this Bespoke Only (consultation required)? <span class="req">*</span></label><div class="options-group"><label class="option-label"><input type="radio" name="p1_bespoke" value="Yes"><span class="option-dot"></span>Yes</label><label class="option-label"><input type="radio" name="p1_bespoke" value="No"><span class="option-dot"></span>No</label></div></div>
+      <div class="question"><label class="question-label">Feature on Homepage? <span class="req">*</span></label><div class="options-group"><label class="option-label"><input type="radio" name="p1_featured" value="Yes"><span class="option-dot"></span>Yes</label><label class="option-label"><input type="radio" name="p1_featured" value="No"><span class="option-dot"></span>No</label></div></div>
+    </div>
+
+    <!-- Additional products text area -->
+    <div class="question">
+      <label class="question-label">List all remaining products</label>
+      <p class="question-hint">For each product, include: Name · Category · Price · Materials · Modest? · Bespoke?</p>
+      <textarea name="additional_products" style="min-height:200px;" placeholder="Product 2: [Name] | [Category] | ₦[Price] | [Materials] | Modest: Yes/No | Bespoke: Yes/No&#10;Product 3: ..."></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Care Instructions (for all garments)</label>
+      <textarea name="care_instructions" placeholder="e.g. Dry clean only, Store in garment bag, Do not expose to direct sunlight..."></textarea>
+    </div>
+  </div>
+
+  <div class="gold-rule"></div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- SECTION 4 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="form-section" id="sec4">
+    <div class="section-header">
+      <span class="section-number">Section 04 of 08</span>
+      <h2 class="section-title">Bespoke Consultation<br>Process</h2>
+    </div>
+
+    <div class="question"><label class="question-label">Minimum booking timeframe before event <span class="req">*</span></label><input type="text" name="booking_lead" placeholder="e.g. Minimum 3 months before wedding date"></div>
+    <div class="question"><label class="question-label">Consultation fee (if any) <span class="req">*</span></label><input type="text" name="consultation_fee" placeholder="e.g. ₦10,000 (applied toward final order) or 'Free'"></div>
+    <div class="question">
+      <label class="question-label">Payment structure <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="payment_structure" value="Full Payment Upfront"><span class="option-dot"></span>Full Payment Upfront</label>
+        <label class="option-label"><input type="radio" name="payment_structure" value="Deposit-Based"><span class="option-dot"></span>Deposit-Based</label>
+      </div>
+    </div>
+    <div class="question"><label class="question-label">If deposit-based — what percentage is required upfront?</label><input type="text" name="deposit_pct" placeholder="e.g. 50% to begin, 50% before delivery"></div>
+    <div class="question">
+      <label class="question-label">Do you offer virtual consultations? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="virtual_consult" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="virtual_consult" value="No — in-person only"><span class="option-dot"></span>No — in-person only</label>
+      </div>
+    </div>
+    <div class="question"><label class="question-label">Studio / Atelier location in Lagos (if public)</label><p class="question-hint">Leave blank if you prefer clients to contact first before receiving the address</p><input type="text" name="studio_location" placeholder="e.g. Victoria Island, Lagos"></div>
+    <div class="question">
+      <label class="question-label">What questions must be answered by every bridal client at booking? <span class="req">*</span></label>
+      <p class="question-hint">These go directly into your booking form on the website</p>
+      <textarea name="booking_questions" style="min-height:140px;" placeholder="e.g. Event date, Event country, Preferred fabric, Color theme, Measurements, Budget range, Delivery deadline..."></textarea>
+    </div>
+    <div class="question">
+      <label class="question-label">Alteration policy</label>
+      <p class="question-hint">If a custom dress arrives and doesn't fit perfectly</p>
+      <textarea name="alteration_policy" placeholder="e.g. One complimentary alteration for Nigerian clients. International clients ship back at their cost..."></textarea>
+    </div>
+    <div class="question">
+      <label class="question-label">Return / Refund policy for bespoke orders <span class="req">*</span></label>
+      <textarea name="bespoke_return_policy" placeholder="e.g. All bespoke orders are non-refundable once production has begun..."></textarea>
+    </div>
+  </div>
+
+  <div class="gold-rule"></div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- SECTION 5 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="form-section" id="sec5">
+    <div class="section-header">
+      <span class="section-number">Section 05 of 08</span>
+      <h2 class="section-title">Shipping<br>& Logistics</h2>
+    </div>
+
+    <div class="question"><label class="question-label">Which couriers do you use? <span class="req">*</span></label><input type="text" name="couriers" placeholder="e.g. DHL Express, FedEx International, GIG Logistics (local)"></div>
+    <div class="question">
+      <label class="question-label">Shipping pricing structure <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="shipping_structure" value="Flat Rate"><span class="option-dot"></span>Flat Rate</label>
+        <label class="option-label"><input type="radio" name="shipping_structure" value="Calculated by Weight & Destination"><span class="option-dot"></span>Calculated by Weight & Destination</label>
+      </div>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Shipping rates by destination <span class="req">*</span></label>
+      <p class="question-hint">Fill in your current rates or estimates — this appears on the Shipping page</p>
+      <table class="shipping-table">
+        <thead><tr><th>Destination</th><th>Courier</th><th>Est. Days</th><th>Starting Price (₦)</th></tr></thead>
+        <tbody>
+          <tr><td>🇳🇬 Lagos</td><td><input type="text" name="ship_lagos_courier" placeholder="Courier"></td><td><input type="text" name="ship_lagos_days" placeholder="1–2"></td><td><input type="text" name="ship_lagos_price" placeholder="₦2,500"></td></tr>
+          <tr><td>🇳🇬 Other States</td><td><input type="text" name="ship_ng_courier" placeholder="Courier"></td><td><input type="text" name="ship_ng_days" placeholder="2–4"></td><td><input type="text" name="ship_ng_price" placeholder="₦4,000"></td></tr>
+          <tr><td>🇬🇧 United Kingdom</td><td><input type="text" name="ship_uk_courier" placeholder="Courier"></td><td><input type="text" name="ship_uk_days" placeholder="5–7"></td><td><input type="text" name="ship_uk_price" placeholder="₦35,000"></td></tr>
+          <tr><td>🇺🇸 United States</td><td><input type="text" name="ship_us_courier" placeholder="Courier"></td><td><input type="text" name="ship_us_days" placeholder="7–10"></td><td><input type="text" name="ship_us_price" placeholder="₦40,000"></td></tr>
+          <tr><td>🇨🇦 Canada</td><td><input type="text" name="ship_ca_courier" placeholder="Courier"></td><td><input type="text" name="ship_ca_days" placeholder="7–10"></td><td><input type="text" name="ship_ca_price" placeholder="₦42,000"></td></tr>
+          <tr><td>🇦🇪 UAE</td><td><input type="text" name="ship_uae_courier" placeholder="Courier"></td><td><input type="text" name="ship_uae_days" placeholder="5–7"></td><td><input type="text" name="ship_uae_price" placeholder="₦38,000"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Who pays customs and import duties? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="customs_who" value="Customer pays all duties"><span class="option-dot"></span>Customer</label>
+        <label class="option-label"><input type="radio" name="customs_who" value="Kiad Empire covers duties"><span class="option-dot"></span>Kiad Empire</label>
+      </div>
+    </div>
+    <div class="question"><label class="question-label">What is your policy for lost packages? <span class="req">*</span></label><textarea name="lost_policy" placeholder="e.g. We reship at no cost for packages confirmed lost by the courier. We will always provide a tracking number."></textarea></div>
+    <div class="question"><label class="question-label">What is your policy for damaged items received? <span class="req">*</span></label><textarea name="damaged_policy" placeholder="e.g. Customer must provide photo evidence within 48hrs of delivery. We offer replacement or full refund..."></textarea></div>
+    <div class="question">
+      <label class="question-label">Do you provide tracking numbers for all orders? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="tracking" value="Yes, always"><span class="option-dot"></span>Yes, always</label>
+        <label class="option-label"><input type="radio" name="tracking" value="For international only"><span class="option-dot"></span>International only</label>
+        <label class="option-label"><input type="radio" name="tracking" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="gold-rule"></div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- SECTION 6 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="form-section" id="sec6">
+    <div class="section-header">
+      <span class="section-number">Section 06 of 08</span>
+      <h2 class="section-title">Payments<br>& Finance</h2>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Do you have an active Paystack account? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="has_paystack" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="has_paystack" value="No — will register"><span class="option-dot"></span>No — will register</label>
+      </div>
+    </div>
+    <div class="question">
+      <label class="question-label">Do you have an active Flutterwave account? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="has_flutterwave" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="has_flutterwave" value="No — will register"><span class="option-dot"></span>No — will register</label>
+      </div>
+    </div>
+    <div class="question"><label class="question-label">Preferred settlement bank name <span class="req">*</span></label><p class="question-hint">The bank where Paystack/Flutterwave should deposit sales</p><input type="text" name="settlement_bank" placeholder="e.g. Zenith Bank, GTBank, First Bank"></div>
+    <div class="question">
+      <label class="question-label">Should prices display in multiple currencies? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="multi_currency" value="Yes"><span class="option-dot"></span>Yes (NGN + USD + GBP + EUR)</label>
+        <label class="option-label"><input type="radio" name="multi_currency" value="NGN only"><span class="option-dot"></span>Naira only</label>
+      </div>
+    </div>
+    <div class="question">
+      <label class="question-label">Accept payment directly in foreign currency? <span class="req">*</span></label>
+      <p class="question-hint">Or display converted prices but always charge in Naira?</p>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="foreign_currency" value="Yes — accept USD/GBP directly"><span class="option-dot"></span>Yes — accept directly</label>
+        <label class="option-label"><input type="radio" name="foreign_currency" value="No — show converted, charge Naira"><span class="option-dot"></span>Show only, charge Naira</label>
+      </div>
+    </div>
+    <div class="question"><label class="question-label">Refund policy for ready-to-wear orders <span class="req">*</span></label><textarea name="rw_refund_policy" placeholder="e.g. Items may be returned within 7 days in original condition for exchange or store credit..."></textarea></div>
+    <div class="question">
+      <label class="question-label">Do you want to offer discount codes? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="discount_codes" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="discount_codes" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="gold-rule"></div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- SECTION 7 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="form-section" id="sec7">
+    <div class="section-header">
+      <span class="section-number">Section 07 of 08</span>
+      <h2 class="section-title">Marketing<br>& Growth</h2>
+    </div>
+
+    <div class="question"><label class="question-label">Instagram handle <span class="req">*</span></label><input type="text" name="instagram" placeholder="@kiadempire"></div>
+    <div class="question"><label class="question-label">TikTok handle</label><input type="text" name="tiktok" placeholder="@kiadempire"></div>
+    <div class="question"><label class="question-label">Facebook page name</label><input type="text" name="facebook" placeholder="Kiad Empire"></div>
+    <div class="question"><label class="question-label">Pinterest account</label><input type="text" name="pinterest" placeholder="@kiadempire"></div>
+    <div class="question"><label class="question-label">WhatsApp Business number <span class="req">*</span></label><p class="question-hint">Include full country code — this goes into every contact button on the site</p><input type="text" name="whatsapp" placeholder="+234 810 000 0000"></div>
+
+    <div class="question">
+      <label class="question-label">Would you like a newsletter / email list signup? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="newsletter" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="newsletter" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+    <div class="question">
+      <label class="question-label">Would you like abandoned cart reminder messages? <span class="req">*</span></label>
+      <p class="question-hint">Automatic WhatsApp/email message sent when someone adds items but doesn't complete purchase</p>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="abandoned_cart" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="abandoned_cart" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+    <div class="question">
+      <label class="question-label">Do you want a blog / Heritage Journal on the website? <span class="req">*</span></label>
+      <p class="question-hint">Articles like "How to Choose Your Bridal Aso-Oke" rank on Google and bring in organic traffic from the diaspora</p>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="blog" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="blog" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+    <div class="question">
+      <label class="question-label">Do you plan seasonal collection drops?</label>
+      <p class="question-hint">e.g. "2025 Bridal Collection" launch events</p>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="seasonal_drops" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="seasonal_drops" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+    <div class="question">
+      <label class="question-label">Are you open to influencer collaborations?</label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="influencer" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="influencer" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="gold-rule"></div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- SECTION 8 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="form-section" id="sec8">
+    <div class="section-header">
+      <span class="section-number">Section 08 of 08</span>
+      <h2 class="section-title">Website Management<br>& Legal</h2>
+    </div>
+
+    <div class="question"><label class="question-label">Who will manage the website after launch? <span class="req">*</span></label><input type="text" name="site_manager" placeholder="e.g. Myself (the owner) / A staff member / My developer"></div>
+    <div class="question">
+      <label class="question-label">Do you need a product upload dashboard? <span class="req">*</span></label>
+      <p class="question-hint">A simple admin panel to add new products without touching any code</p>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="admin_dashboard" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="admin_dashboard" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+    <div class="question">
+      <label class="question-label">Do you want WhatsApp notifications for new orders & bookings? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="whatsapp_notifs" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="whatsapp_notifs" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+    <div class="question">
+      <label class="question-label">Should customers create accounts with order history? <span class="req">*</span></label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="customer_accounts" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="customer_accounts" value="Guest checkout only"><span class="option-dot"></span>Guest checkout only</label>
+      </div>
+    </div>
+    <div class="question">
+      <label class="question-label">Do you want low-stock alerts for ready-to-wear items?</label>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="stock_alerts" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="stock_alerts" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+    <div class="question">
+      <label class="question-label">Is Kiad Empire CAC registered?</label>
+      <p class="question-hint">Required for payment gateway verification</p>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="cac" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="cac" value="No"><span class="option-dot"></span>No</label>
+        <label class="option-label"><input type="radio" name="cac" value="In progress"><span class="option-dot"></span>In progress</label>
+      </div>
+    </div>
+    <div class="question"><label class="question-label">Official registered business name (if different from Kiad Empire)</label><input type="text" name="registered_name" placeholder="Leave blank if same"></div>
+    <div class="question"><label class="question-label">Official business address</label><input type="text" name="business_address" placeholder="Required for legal pages and payment gateway registration"></div>
+    <div class="question"><label class="question-label">Return/shipping address for customers to send items back to</label><input type="text" name="return_address" placeholder="Can be same as business address"></div>
+
+    <div class="question">
+      <label class="question-label">Do you want a cookie consent banner? <span class="req">*</span></label>
+      <p class="question-hint">Required by law for UK and EU visitors</p>
+      <div class="options-group">
+        <label class="option-label"><input type="radio" name="cookie_banner" value="Yes"><span class="option-dot"></span>Yes</label>
+        <label class="option-label"><input type="radio" name="cookie_banner" value="No"><span class="option-dot"></span>No</label>
+      </div>
+    </div>
+
+    <div class="question"><label class="question-label">Have you purchased a domain name?</label><input type="text" name="domain" placeholder="e.g. kiadempire.com — or 'Not yet'"></div>
+
+    <div class="question">
+      <label class="question-label">Long-term vision — what does Kiad Empire look like in 5 years?</label>
+      <p class="question-hint">Your answer here affects how scalable we build the technical foundation</p>
+      <textarea name="vision" style="min-height:120px;" placeholder="e.g. A flagship boutique in Lagos, stockists in London and Atlanta, an expanded menswear line, a bridal experience studio..."></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-label">Anything else you want us to know?</label>
+      <textarea name="anything_else" placeholder="Any additional notes, requests, concerns, or vision details not covered above..."></textarea>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-section">
+    <p>"Every great empire begins with a single, deliberate step."</p>
+    <button type="submit" class="submit-btn">Submit Questionnaire</button>
+  </div>
+
+</form>
+</div>
+
+<script>
+  // ─── Cursor ───
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a,button,input,textarea,select,label,.option-label,.file-upload-area').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+  });
+
+  // ─── File name display ───
+  function showFile(input, targetId) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    if (input.files.length > 1) {
+      target.textContent = input.files.length + ' files selected';
+    } else if (input.files.length === 1) {
+      target.textContent = input.files[0].name;
+    }
+  }
+
+  // ─── Radio / option styling ───
+  document.querySelectorAll('.options-group').forEach(group => {
+    group.querySelectorAll('.option-label').forEach(label => {
+      label.addEventListener('click', () => {
+        const name = label.querySelector('input').name;
+        document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+          inp.closest('.option-label').classList.remove('selected');
+        });
+        label.classList.add('selected');
+      });
+    });
+  });
+
+  // ─── Progress bar ───
+  function updateProgress() {
+    const required = document.querySelectorAll('[required]');
+    let filled = 0;
+    required.forEach(inp => {
+      if (inp.value && inp.value.trim() !== '') filled++;
+    });
+    // Also count radio groups
+    const radioGroups = {};
+    document.querySelectorAll('input[type="radio"]').forEach(r => {
+      if (!radioGroups[r.name]) radioGroups[r.name] = false;
+      if (r.checked) radioGroups[r.name] = true;
+    });
+    const totalRadioGroups = Object.keys(radioGroups).length;
+    const filledRadio = Object.values(radioGroups).filter(Boolean).length;
+    const total = required.length + totalRadioGroups;
+    const totalFilled = filled + filledRadio;
+    const pct = total > 0 ? Math.round((totalFilled / total) * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+  }
+  document.addEventListener('input', updateProgress);
+  document.addEventListener('change', updateProgress);
+
+  // ─── Scroll reveal ───
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.05 });
+  document.querySelectorAll('.form-section').forEach(s => observer.observe(s));
+
+  // ─── Submit ───
+  document.getElementById('mainForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const form = e.target;
+      const data = new FormData(form);
+
+      fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      })
+        .then(response => {
+          if (response.ok) {
+            document.getElementById('successOverlay').classList.add('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            form.reset();
+          } else {
+            alert('Something went wrong. Please try again or contact us directly.');
+          }
+        })
+        .catch(() => {
+          alert('Connection error. Please check your internet and try again.');
+        });
+    });
+</script>
+</body>
+</html>
